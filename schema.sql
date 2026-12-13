@@ -54,6 +54,12 @@ create policy prof_insert on public.profiles for insert to authenticated with ch
 create policy prof_update on public.profiles for update to authenticated using (public.is_admin()) with check (public.is_admin());
 create policy prof_delete on public.profiles for delete to authenticated using (public.is_admin() and id <> auth.uid());
 
+-- 3b) Let signed-in users reach the tables through the API (row security above still decides what they see)
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.docs, public.profiles to authenticated;
+grant execute on function public.has_access(), public.is_admin() to authenticated;
+revoke all on public.docs, public.profiles from anon;
+
 -- 4) Live updates between devices ----------------------------------------
 do $$ begin
   alter publication supabase_realtime add table public.docs;
