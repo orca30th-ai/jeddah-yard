@@ -22,6 +22,10 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 #bInstall{display:none!important}
+#ntf{position:fixed;top:14px;inset-inline-end:14px;z-index:60;display:grid;gap:8px;width:min(380px,calc(100vw - 28px));pointer-events:none}
+.ntf{pointer-events:auto;display:flex;gap:10px;align-items:flex-start;background:#15803d;color:#fff;border-radius:10px;padding:10px 14px;box-shadow:0 10px 28px rgba(0,0,0,.25);font-size:14px;line-height:1.4;animation:ntfIn .22s ease-out;transition:opacity .3s,transform .3s}
+.ntf.out{opacity:0;transform:translateY(-8px)}.ntf.ex{background:#b91c1c}.ntf b{font-weight:700}.ntf small{display:block;opacity:.9;font:500 12.5px ui-monospace,Menlo,monospace;direction:ltr;text-align:start}.ntf i{font-style:normal;font-size:18px;line-height:1.1}
+@keyframes ntfIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
 .mini{max-width:560px;margin:0 auto}
 body.notadmin .tab[data-v=att],body.minimode #bAct,body.minimode .tabs,body.minimode #bImport,body.minimode #bExport,body.minimode #bInstall,body.minimode #sampleNote,body.minimode #bSet{display:none!important}
 body.minimode .top .sub{display:none}
@@ -217,7 +221,7 @@ input[data-dl]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www
 <header class="top">
   <h1><svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" style="filter:drop-shadow(0 3px 8px rgba(37,99,235,.35))"><defs><linearGradient id="lgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7C3AED"/><stop offset=".5" stop-color="#2563EB"/><stop offset="1" stop-color="#06B6D4"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#lgA)"/><path d="M11 29 32 15l21 14" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 45v-5.2a3 3 0 0 1 2.1-2.9l4.4-1.3 4.6-6.3a4 4 0 0 1 3.2-1.6h9.8a4 4 0 0 1 3.1 1.5l5.2 6.4 4.4 1.3a3 3 0 0 1 2.2 2.9V45z" fill="#fff"/><path d="M26.6 35.4 29.4 31.4h4.6v4zM36 31.4h3.6l3.2 4H36z" fill="#93C5FD"/><circle cx="22" cy="45.5" r="4.6" fill="#1E1B4B" stroke="#fff" stroke-width="2.2"/><circle cx="42" cy="45.5" r="4.6" fill="#1E1B4B" stroke="#fff" stroke-width="2.2"/><circle cx="51" cy="13" r="4" fill="#FBBF24"/></svg><span>Yard inventory<span class="sub" id="sub">Loading…</span></span></h1>
   <span class="sp"></span>
-  <span id="ver" style="font-size:11px;color:var(--mut)">web v71</span><span id="sync">Saved in this browser</span><button class="btn sm" id="bAct" title="Activity" style="position:relative">🔔<span hidden style="position:absolute;top:-6px;inset-inline-end:-6px;background:#e11d2e;color:#fff;border-radius:10px;font:700 11px system-ui;padding:1px 5px">0</span></button><button class="btn sm" id="bLang" title="العربية / English" style="font-weight:700;min-width:44px">ع</button><button class="btn sm" id="bFull" title="Full screen" aria-label="Full screen" style="width:40px;padding:0;justify-content:center"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><span id="curU" style="font-weight:700;font-size:15px"></span><button class="btn sm" id="bOut" title="Sign out" hidden><svg viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11"/></svg><span>Sign out</span></button><button class="btn sm" id="bSet" title="Settings" aria-label="Settings" style="width:40px;padding:0;justify-content:center"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  <span id="ver" style="font-size:11px;color:var(--mut)">web v72</span><span id="sync">Saved in this browser</span><button class="btn sm" id="bAct" title="Activity" style="position:relative">🔔<span hidden style="position:absolute;top:-6px;inset-inline-end:-6px;background:#e11d2e;color:#fff;border-radius:10px;font:700 11px system-ui;padding:1px 5px">0</span></button><button class="btn sm" id="bLang" title="العربية / English" style="font-weight:700;min-width:44px">ع</button><button class="btn sm" id="bFull" title="Full screen" aria-label="Full screen" style="width:40px;padding:0;justify-content:center"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><span id="curU" style="font-weight:700;font-size:15px"></span><button class="btn sm" id="bOut" title="Sign out" hidden><svg viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11"/></svg><span>Sign out</span></button><button class="btn sm" id="bSet" title="Settings" aria-label="Settings" style="width:40px;padding:0;justify-content:center"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   <button class="btn pri" id="bInstall" hidden><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span>Install on this computer</span></button><button class="btn" id="bImport"><svg viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 17v3h16v-3"/></svg>Import Excel</button>
   <button class="btn" id="bExport"><svg viewBox="0 0 24 24"><path d="M12 15V3m-4 4 4-4 4 4M4 17v3h16v-3"/></svg>Export inventory</button>
   <input type="file" id="file" accept=".xlsx,.xls,.xlsm,.ods,.csv" hidden>
@@ -453,7 +457,7 @@ input[data-dl]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www
       <p style="font-size:12px;color:var(--mut);margin:12px 0 0" id="lkNote"></p><button type="button" class="btn sm" id="lkLang" style="margin-top:8px">العربية / English</button>
     </div>
   </form>
-</div><div id="toast" role="status"><span id="tMsg"></span><button id="tUndo" hidden>Undo</button></div>
+</div><div id="ntf" aria-live="polite"></div><div id="toast" role="status"><span id="tMsg"></span><button id="tUndo" hidden>Undo</button></div>
 <datalist id="dlPlate"></datalist><datalist id="dlDriver"></datalist><datalist id="dlCarrier"></datalist><datalist id="dlZone"></datalist><datalist id="dlDest"></datalist><datalist id="dlDescL"></datalist>
 
 <script>
@@ -1376,13 +1380,21 @@ const _setMode=setMode;setMode=function(m){const r=roleOf(findU(cu));if(r==='exi
 /* who changed a vehicle, shown in the inventory */
 function byCell(v){const u=v.updBy||v.outBy||v.inBy||v.preBy||'';if(!u)return '';const x=findU(u),r=roleOf(x);const app=r==='entry'||r==='exit';return `<b>${esc(u)}</b>${app?` <span class="tag" style="background:#7c3aed;font-size:10.5px">${esc(trS('app'))}</span>`:''}${v.upd?`<br><small style="color:var(--mut)">${esc(new Date(v.upd).toLocaleString([], {month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}))}</small>`:''}`}
 /* live notice when someone else saves from the app or another device */
+
+const ntfMap=new Map();
+function gNotify(key,{ico='✓',head,line,count,ex}){const box=$('#ntf');if(!box)return;let o=ntfMap.get(key);
+  if(!o){const el=document.createElement('div');el.className='ntf'+(ex?' ex':'');el.innerHTML='<i></i><div><b></b><small></small></div>';el.onclick=()=>kill();box.prepend(el);o={el,n:0,t:0};ntfMap.set(key,o);while(box.children.length>4){const last=box.lastChild;[...ntfMap].forEach(([k,v])=>{if(v.el===last){clearTimeout(v.t);ntfMap.delete(k)}});last.remove()}}
+  o.n+=count||1;o.el.querySelector('i').textContent=ico;o.el.querySelector('b').textContent=head(o.n);o.el.querySelector('small').textContent=line||'';
+  clearTimeout(o.t);o.t=setTimeout(kill,2600);
+  function kill(){clearTimeout(o.t);o.el.classList.add('out');setTimeout(()=>o.el.remove(),320);ntfMap.delete(key)}}
 let actNew=0;const actLog=[];
 function noteIncoming(rv){if(!cu)return;const byU={};const known=new Map(V.map(v=>[v.id,v]));for(const r0 of rv||[]){if(!r0||!r0.id||!r0.updBy||r0.updBy===cu)continue;const v=known.get(r0.id);if(v&&(r0.upd||0)<=(v.upd||0))continue;
     const k=!v?(r0.preBy&&!r0.inDate?'pre':r0.inDate&&!r0.outDate?'in':'new'):(r0.outDate&&!v.outDate?'out':r0.inDate&&!v.inDate?'in':'upd');const o=byU[r0.updBy]||(byU[r0.updBy]={pre:0,in:0,out:0,new:0,upd:0});o[k]++;actLog.unshift({t:Date.now(),u:r0.updBy,k,vin:r0.vin,zone:r0.zone||''})}
   if(actLog.length>500)actLog.length=500;const us=Object.keys(byU);if(!us.length)return;
   const W={pre:'VINs added to the yard',in:'entries',out:'exits',new:'vehicles added',upd:'vehicles updated'};
   const msg=us.map(u=>u+': '+Object.entries(byU[u]).filter(([,n])=>n).map(([k,n])=>n+' '+trS(W[k])).join(', ')).join(' · ');actNew+=us.reduce((a,u)=>a+Object.values(byU[u]).reduce((x,y)=>x+y,0),0);
-  const b=$('#bAct');if(b){b.querySelector('span').textContent=actNew;b.querySelector('span').hidden=false}if(roleOf(findU(cu))!=='entry'&&roleOf(findU(cu))!=='exit')toast('🔔 '+msg)}
+  const b=$('#bAct');if(b){b.querySelector('span').textContent=actNew;b.querySelector('span').hidden=false}if(roleOf(findU(cu))!=='entry'&&roleOf(findU(cu))!=='exit'){const lastBy={};actLog.slice(0,200).forEach(a=>{const k=a.u+'|'+a.k;if(!lastBy[k])lastBy[k]=a});
+    us.forEach(u=>Object.entries(byU[u]).filter(([,n])=>n).forEach(([k,n])=>{const L=lastBy[u+'|'+k]||{};gNotify(u+'|'+k,{ico:k==='out'?'⬆':k==='in'||k==='pre'||k==='new'?'⬇':'✎',ex:false,count:n,head:t=>`${u} · ${t} ${trS(W[k])}`,line:(L.vin||'')+(L.zone?'  ·  '+trS('Zone')+' '+L.zone:'')})}))}}
 function activityDlg(){actNew=0;const b=$('#bAct');if(b)b.querySelector('span').hidden=true;const t=todayS();const users={};const add=(u,k)=>{if(!u)return;(users[u]=users[u]||{pre:0,in:0,out:0})[k]++};
   V.forEach(v=>{if(v.preAt===t)add(v.preBy,'pre')});allEvents().forEach(e=>{if(e.d===t)add(e.by,e.k)});
   const rows=Object.entries(users).sort((a,b)=>(b[1].pre+b[1].in+b[1].out)-(a[1].pre+a[1].in+a[1].out));
@@ -1653,5 +1665,10 @@ setTimeout(lkCheck,9000);applyTheme();fixFrom();setTimeout(()=>{if(!col)seedReq(
 }
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+<div id="updBar" hidden style="position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:80;background:#15803d;color:#fff;border-radius:10px;padding:10px 16px;box-shadow:0 10px 28px rgba(0,0,0,.3);display:flex;gap:12px;align-items:center;font-size:14.5px"><span id="updT"></span><button id="updGo" style="border:0;background:#fff;color:#15803d;font-weight:700;border-radius:7px;padding:7px 12px;cursor:pointer">Update now</button></div>
+<script>(function(){const cur=+((document.getElementById('ver')||{}).textContent||'').replace(/\D/g,'')||0;
+ async function chk(){try{const r=await fetch(location.pathname+'?vc='+Date.now(),{cache:'reload'});const t=await r.text();const m=t.match(/id="ver"[^>]*>web v(\d+)/);if(m&&+m[1]>cur){const b=document.getElementById('updBar');document.getElementById('updT').textContent=(document.documentElement.lang==='ar'?'نسخة جديدة متاحة ':'New version available ')+'v'+m[1];b.hidden=false}}catch(e){}}
+ document.getElementById('updGo').onclick=async()=>{try{await fetch(location.pathname,{cache:'reload'})}catch(e){}location.reload()};
+ setTimeout(chk,4000);setInterval(chk,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})()</script>
 </body>
 </html>
