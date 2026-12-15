@@ -116,7 +116,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .card h3{margin:0 0 10px;font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px}
 .card h3 small{font-weight:500;color:var(--mut);font-size:12.5px}
 .grid{display:grid;gap:12px}
-.kpis{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
 .kpi{background:var(--soft);border-radius:10px;padding:12px 14px;border-top:3px solid transparent}
 .kpi span{font-size:13px;color:var(--mut);font-weight:500}
 .kpi b{display:block;font:700 clamp(24px,2.5vw,34px)/1.1 'Inter Tight',sans-serif;margin:3px 0 0}
@@ -759,7 +759,7 @@ function capRender(nIn){const c=capCfg(),cap=capacity(),used=nIn*c.per,pct=cap?n
 function dash(){const d=$('#dDay').value||todayS(),per=+$('#dPer').value;
   const ins=evDay(d).in,outs=evDay(d).out,open=balEnd(addD(d,-1)),close=balEnd(d);
   const inY=V.filter(v=>st(v)!=='out'),outAll=V.filter(v=>st(v)==='out'),pend=[];
-  const K=[['k-yard click','In yard now',inY.length,'of '+fmtN(V.length)+' registered',()=>{go('inv');setSt('in')}],['','Total registered',V.length,fmtN(outAll.length)+' '+trS('in the archive'),()=>{go('inv');setSt('')}],['click','Total exited',outAll.length,'since records began',()=>{go('inv');setSt('out')}],
+  const K=[['k-yard click','In yard now',inY.length,'',()=>{go('inv');setSt('in')}],['click','Total exited',outAll.length,'since records began',()=>{go('inv');setSt('out')}],
     ['','Opening balance',open,dLabel(d)],['k-in click','In today',ins.length,countBy(ins,e=>e.plate).length+' trucks',()=>{go('rep');setRange(d,d,'in')}],['k-out click','Out today',outs.length,countBy(outs,e=>e.plate).length+' trucks'+((n=>n?` · ${n} ${trS('from stock before records')}`:'')(outs.filter(e=>!e.v.inDate||e.v.inDate>d).length)),()=>{go('rep');setRange(d,d,'out')}],['','Closing balance',close,(close-open>=0?'+':'')+fmtN(close-open)+' net']];
   capRender(inY.length);
   const kp=$('#kpis');kp.innerHTML=K.map((k,i)=>`<div class="kpi ${k[0]}" data-i="${i}" ${k[4]?'role="button" tabindex="0"':''}><span>${k[1]}</span><b class="num">${fmtN(k[2])}</b><em>${esc(k[3])}</em></div>`).join('');
