@@ -70,3 +70,83 @@ exception when duplicate_object then null; end $$;
 -- insert into public.profiles (id, username, role)
 -- select id, 'AMIR', 'admin' from auth.users where email = 'amir@yard.app'
 -- on conflict (id) do update set role = 'admin';
+
+-- 6) ADMIN: change a user's login name or password from the Accounts screen
+--    Run once (SQL Editor → New query → paste this part → Run). Safe to run again.
+create extension if not exists pgcrypto with schema extensions;
+
+create or replace function public.admin_set_password(uid uuid, pw text) returns void
+language plpgsql security definer set search_path = public, extensions, auth as $$
+begin
+  if not public.is_admin() then raise exception 'admin only'; end if;
+  if length(coalesce(pw, '')) < 6 then raise exception 'Use at least 6 characters for the password.'; end if;
+  update auth.users
+     set encrypted_password = extensions.crypt(pw, extensions.gen_salt('bf')), updated_at = now()
+   where id = uid;
+  if not found then raise exception 'user not found'; end if;
+end $$;
+
+create or replace function public.admin_rename_user(uid uuid, new_name text, new_email text) returns void
+language plpgsql security definer set search_path = public, auth as $$
+declare n text := trim(coalesce(new_name, '')); e text := lower(trim(coalesce(new_email, '')));
+begin
+  if not public.is_admin() then raise exception 'admin only'; end if;
+  if n = '' or e = '' or position('@' in e) = 0 then raise exception 'Type a username.'; end if;
+  if exists (select 1 from public.profiles where lower(username) = lower(n) and id <> uid) then raise exception 'That username already exists.'; end if;
+  if exists (select 1 from auth.users where lower(email) = e and id <> uid) then raise exception 'That username already exists.'; end if;
+  update auth.users set email = e, updated_at = now() where id = uid;
+  if not found then raise exception 'user not found'; end if;
+  update auth.identities
+     set identity_data = jsonb_set(coalesce(identity_data, '{}'::jsonb), '{email}', to_jsonb(e)), updated_at = now()
+   where user_id = uid and provider = 'email';
+  update public.profiles set username = n where id = uid;
+end $$;
+
+revoke all on function public.admin_set_password(uuid, text), public.admin_rename_user(uuid, text, text) from public, anon;
+grant execute on function public.admin_set_password(uuid, text), public.admin_rename_user(uuid, text, text) to authenticated;
+
+-- 7) FORGOT PASSWORD: the employee asks for a new password on the sign-in screen, the admin approves it
+--    Run once after part 6 (SQL Editor → New query → paste this part → Run). Safe to run again.
+--    The new password is stored only as a hash; the admin never sees it.
+create table if not exists public.pw_requests (
+  id          bigserial primary key,
+  user_id     uuid not null references auth.users(id) on delete cascade,
+  username    text not null,
+  pw_hash     text not null,
+  status      text not null default 'pending' check (status in ('pending','approved','rejected')),
+  created_at  timestamptz not null default now(),
+  decided_by  uuid,
+  decided_at  timestamptz
+);
+alter table public.pw_requests enable row level security;
+drop policy if exists pwreq_read on public.pw_requests;
+create policy pwreq_read on public.pw_requests for select to authenticated using (public.is_admin());
+revoke all on public.pw_requests from anon, authenticated;
+grant select (id, username, status, created_at, decided_at) on public.pw_requests to authenticated;
+
+create or replace function public.request_password(uname text, pw text) returns void
+language plpgsql security definer set search_path = public, extensions as $$
+declare uid uuid; un text;
+begin
+  if length(coalesce(pw, '')) < 6 then raise exception 'Use at least 6 characters for the password.'; end if;
+  select id, username into uid, un from public.profiles where lower(username) = lower(trim(coalesce(uname, '')));
+  if uid is null then return; end if;                                         -- unknown names: say nothing
+  if (select count(*) from public.pw_requests where created_at > now() - interval '1 hour') >= 30 then return; end if;
+  delete from public.pw_requests where user_id = uid and status = 'pending';  -- keep only the latest request
+  insert into public.pw_requests (user_id, username, pw_hash) values (uid, un, extensions.crypt(pw, extensions.gen_salt('bf')));
+end $$;
+
+create or replace function public.admin_decide_password(req bigint, ok boolean) returns void
+language plpgsql security definer set search_path = public, auth as $$
+declare r public.pw_requests;
+begin
+  if not public.is_admin() then raise exception 'admin only'; end if;
+  select * into r from public.pw_requests where id = req and status = 'pending' for update;
+  if not found then raise exception 'This request was already handled.'; end if;
+  if ok then update auth.users set encrypted_password = r.pw_hash, updated_at = now() where id = r.user_id; end if;
+  update public.pw_requests set status = case when ok then 'approved' else 'rejected' end, pw_hash = '', decided_by = auth.uid(), decided_at = now() where id = req;
+end $$;
+
+revoke all on function public.request_password(text, text), public.admin_decide_password(bigint, boolean) from public;
+grant execute on function public.request_password(text, text) to anon, authenticated;
+grant execute on function public.admin_decide_password(bigint, boolean) to authenticated;
