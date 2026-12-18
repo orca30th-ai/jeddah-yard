@@ -1,8 +1,8 @@
 {
   "id": "/jeddah-yard/",
-  "name": "Jeddah Yard",
-  "short_name": "Jeddah Yard",
-  "description": "نظام ساحة جدة — دخول وخروج واستلام السيارات",
+  "name": "Azone",
+  "short_name": "Azone",
+  "description": "Azone — دخول وخروج واستلام السيارات",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",
