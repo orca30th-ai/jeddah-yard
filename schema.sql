@@ -150,3 +150,24 @@ end $$;
 revoke all on function public.request_password(text, text), public.admin_decide_password(bigint, boolean) from public;
 grant execute on function public.request_password(text, text) to anon, authenticated;
 grant execute on function public.admin_decide_password(bigint, boolean) to authenticated;
+
+-- 8) PASSWORDS VISIBLE TO THE ADMIN (Azone v146)
+--    Every user can change their own password; the admin can read and change anyone's.
+--    A copy is kept here when a user signs in or changes it. Only admins can read this table.
+create table if not exists public.pw_vault (
+  id          uuid primary key references auth.users(id) on delete cascade,
+  username    text,
+  pw          text,
+  updated_at  timestamptz not null default now(),
+  updated_by  text
+);
+alter table public.pw_vault enable row level security;
+drop policy if exists pwv_read on public.pw_vault;
+drop policy if exists pwv_insert on public.pw_vault;
+drop policy if exists pwv_update on public.pw_vault;
+drop policy if exists pwv_delete on public.pw_vault;
+create policy pwv_read   on public.pw_vault for select to authenticated using (public.is_admin() or id = auth.uid());
+create policy pwv_insert on public.pw_vault for insert to authenticated with check (public.is_admin() or id = auth.uid());
+create policy pwv_update on public.pw_vault for update to authenticated using (public.is_admin() or id = auth.uid()) with check (public.is_admin() or id = auth.uid());
+create policy pwv_delete on public.pw_vault for delete to authenticated using (public.is_admin());
+grant select, insert, update, delete on public.pw_vault to authenticated;
