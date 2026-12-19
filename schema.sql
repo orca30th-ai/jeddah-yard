@@ -35,12 +35,12 @@ drop policy if exists docs_delete on public.docs;
 
 -- read: any signed-in user who has a role
 create policy docs_read on public.docs for select to authenticated using (public.has_access());
--- write: any user with a role, except the settings document (admin only)
+-- write: any user with a role, except the settings and the exit requests sent to the apps (admin only)
 create policy docs_insert on public.docs for insert to authenticated
-  with check (public.has_access() and (id <> 'yard/settings' or public.is_admin()));
+  with check (public.has_access() and (id not in ('yard/settings','yard/req') or public.is_admin()));
 create policy docs_update on public.docs for update to authenticated
   using (public.has_access())
-  with check (public.has_access() and (id <> 'yard/settings' or public.is_admin()));
+  with check (public.has_access() and (id not in ('yard/settings','yard/req') or public.is_admin()));
 -- delete: admin only, except rotating the daily backups
 create policy docs_delete on public.docs for delete to authenticated
   using (public.is_admin() or (public.has_access() and id like 'backup/%'));
@@ -171,3 +171,13 @@ create policy pwv_insert on public.pw_vault for insert to authenticated with che
 create policy pwv_update on public.pw_vault for update to authenticated using (public.is_admin() or id = auth.uid()) with check (public.is_admin() or id = auth.uid());
 create policy pwv_delete on public.pw_vault for delete to authenticated using (public.is_admin());
 grant select, insert, update, delete on public.pw_vault to authenticated;
+
+-- 9) EXIT REQUESTS SENT TO THE APPS (Azone v149): only the admin can send, undo or delete them
+--    Run once (SQL Editor → New query → paste this part → Run). Safe to run again.
+drop policy if exists docs_insert on public.docs;
+drop policy if exists docs_update on public.docs;
+create policy docs_insert on public.docs for insert to authenticated
+  with check (public.has_access() and (id not in ('yard/settings','yard/req') or public.is_admin()));
+create policy docs_update on public.docs for update to authenticated
+  using (public.has_access())
+  with check (public.has_access() and (id not in ('yard/settings','yard/req') or public.is_admin()));
