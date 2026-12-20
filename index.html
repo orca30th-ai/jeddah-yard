@@ -3476,7 +3476,7 @@ try{if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message
 setTimeout(()=>{try{rqNotify()}catch(e){}},6000);
 /* v167: notifications reach the phone even when the app is closed (Web Push through the Supabase function "push").
    Each device that allows notifications is saved for the signed-in user; the admin's send wakes that user's phones. */
-const pushFn=()=>{const c=sbCfg();return c?c.url.replace(/\/$/,'')+'/functions/v1/push':''};
+const pushFn=()=>{const c=sbCfg();return c?c.url.replace(/\/$/,'')+'/functions/v1/Push':''};
 async function pushCall(body){try{const c=sbCfg();if(!c||!getSB())return null;const {data}=await SB.auth.getSession();const tok=data&&data.session&&data.session.access_token;
   const r=await fetch(pushFn(),{method:'POST',headers:{'Content-Type':'application/json',apikey:c.key,Authorization:'Bearer '+(tok||c.key)},body:JSON.stringify(body)});return await r.json().catch(()=>null)}catch(e){return null}}
 const b64k=s=>{const p='='.repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};

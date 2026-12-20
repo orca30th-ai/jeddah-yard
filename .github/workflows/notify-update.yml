@@ -15,7 +15,7 @@ jobs:
         run: |
           sleep 20
           for i in 1 2 3 4 5; do
-            r=$(curl -s -X POST "https://jobfjbkjkvkyublnriny.supabase.co/functions/v1/push" \
+            r=$(curl -s -X POST "https://jobfjbkjkvkyublnriny.supabase.co/functions/v1/Push" \
                  -H "Content-Type: application/json" -d '{"action":"update"}')
             echo "$r"
             echo "$r" | grep -q '"sent"' && ! echo "$r" | grep -q 'no new version' && break

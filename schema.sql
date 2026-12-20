@@ -215,3 +215,5 @@ create trigger push_subs_owner before insert or update on public.push_subs
 create table if not exists public.push_cfg (id text primary key, val text not null);
 alter table public.push_cfg enable row level security;
 revoke all on public.push_cfg from anon, authenticated;
+-- the function works with the service role: let it read and write both tables
+grant all on public.push_subs, public.push_cfg to service_role;
