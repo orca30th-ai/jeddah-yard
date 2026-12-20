@@ -2,10 +2,10 @@
 # Runs after GitHub Pages has published the site. The Supabase function "push" only announces a version
 # that is really newer than the last one announced, so nothing is sent twice.
 name: Notify users of a new version
+# For now it runs only when started by hand (Actions → Run workflow), so the first announcement
+# waits until the phones have allowed notifications. Add back the automatic start later:
+#   workflow_run: { workflows: ["pages-build-deployment"], types: [completed] }
 on:
-  workflow_run:
-    workflows: ["pages-build-deployment"]
-    types: [completed]
   workflow_dispatch:
 jobs:
   notify:
