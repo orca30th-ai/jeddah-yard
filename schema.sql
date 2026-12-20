@@ -181,3 +181,37 @@ create policy docs_insert on public.docs for insert to authenticated
 create policy docs_update on public.docs for update to authenticated
   using (public.has_access())
   with check (public.has_access() and (id not in ('yard/settings','yard/req') or public.is_admin()));
+
+-- 8) PHONE NOTIFICATIONS EVEN WHEN THE APP IS CLOSED (exit requests, updates)
+--    Run once (SQL Editor → New query → paste this part → Run). Safe to run again.
+--    Each phone/computer that allows notifications is saved here; the function "push" sends to them.
+create table if not exists public.push_subs (
+  endpoint    text primary key,
+  user_id     uuid not null references auth.users(id) on delete cascade,
+  username    text not null default '',
+  sub         jsonb not null,
+  created_at  timestamptz not null default now()
+);
+alter table public.push_subs enable row level security;
+drop policy if exists push_own on public.push_subs;
+create policy push_own on public.push_subs for all to authenticated
+  using (user_id = auth.uid()) with check (user_id = auth.uid());
+grant select, insert, update, delete on public.push_subs to authenticated;
+revoke all on public.push_subs from anon;
+
+-- the device is always saved under the signed-in user's own name (nobody can receive someone else's notifications)
+create or replace function public.push_subs_owner() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  new.user_id := auth.uid();
+  new.username := lower(coalesce((select username from public.profiles where id = auth.uid()), ''));
+  return new;
+end $$;
+drop trigger if exists push_subs_owner on public.push_subs;
+create trigger push_subs_owner before insert or update on public.push_subs
+  for each row execute function public.push_subs_owner();
+
+-- the function's own settings (notification keys, last announced version) — no user can read them
+create table if not exists public.push_cfg (id text primary key, val text not null);
+alter table public.push_cfg enable row level security;
+revoke all on public.push_cfg from anon, authenticated;
