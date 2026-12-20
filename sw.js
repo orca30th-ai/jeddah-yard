@@ -1,5 +1,5 @@
 // Jeddah Yard — lets phones and computers install the app. Always loads the newest version when online.
-const C = 'yard-shell-v6';
+const C = 'yard-shell-v7';
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(['./', './index.html', './config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png']).catch(() => {}))); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
@@ -10,6 +10,7 @@ self.addEventListener('fetch', e => {
 // v165: tapping a notification (e.g. a new exit request) brings the app to the front and opens the requests
 self.addEventListener('notificationclick', e => {
   e.notification.close();
+  if (e.action === 'ok') return; // v182: «Done» only closes the notice
   const go = (e.notification.data && e.notification.data.go) || ((e.notification.tag || '') === 'azone-req' ? 'req' : '');
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(L => {
     const w = L.find(c => c.url.startsWith(self.registration.scope));
