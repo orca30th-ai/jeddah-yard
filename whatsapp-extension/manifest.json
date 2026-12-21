@@ -1,0 +1,37 @@
+{
+  "manifest_version": 3,
+  "name": "Azone — WhatsApp inside the system",
+  "version": "1.0.0",
+  "description": "Lets the Azone yard system (orca30th-ai.github.io/jeddah-yard) show WhatsApp Web inside its own page. Has no effect on any other site.",
+  "permissions": [
+    "declarativeNetRequest"
+  ],
+  "host_permissions": [
+    "https://web.whatsapp.com/*",
+    "https://orca30th-ai.github.io/*"
+  ],
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "azone_wa",
+        "enabled": true,
+        "path": "rules.json"
+      }
+    ]
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://orca30th-ai.github.io/jeddah-yard/*"
+      ],
+      "js": [
+        "mark.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": false
+    }
+  ],
+  "icons": {
+    "128": "icon128.png"
+  }
+}
