@@ -1541,21 +1541,25 @@ function chgDlg(a,b){if(!isAdmin())return;const t=todayS();a=a||t;b=b||a;const U
 {const b=$('#rChg');if(b)b.onclick=()=>chgDlg()}
 
 /* ---------- MULTI SEARCH ---------- */
-let mRes=[],mF='',mD=null;
-$('#mGo').onclick=mSearch;$('#mClr').onclick=()=>{$('#mTxt').value='';mRes=[];mD=null;mRender();$('#mTxt').focus()};
-$('#mTxt').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))mSearch()});
+let mRes=[],mF='',mD=null,mAuto=false;
+/* v187: the pasted VINs stay after a refresh (saved on this device) and the search runs again by itself */
+const mKeep=()=>{try{const t=$('#mTxt').value;if(t.trim())localStorage.setItem('yardMTxt',t);else localStorage.removeItem('yardMTxt')}catch(e){}};
+try{const t=localStorage.getItem('yardMTxt');if(t&&!$('#mTxt').value)$('#mTxt').value=t}catch(e){}
+$('#mTxt').addEventListener('input',mKeep);
+$('#mGo').onclick=()=>{mKeep();mSearch()};$('#mClr').onclick=()=>{$('#mTxt').value='';mKeep();mRes=[];mD=null;mRender();$('#mTxt').focus()};
+$('#mTxt').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){mKeep();mSearch()}});
 /* each line: a VIN, or a VIN and its destination (two columns pasted from Excel, or read by "Import exit requests") */
 function mParse(txt){const out=[],vinish=c=>{const n=normV(c);return n.length>=4&&/\d/.test(n)&&/^[A-Za-z0-9\s._-]+$/.test(c)};
   for(const line of String(txt||'').split(/[\n\r]+/)){const cells=line.split(/[\t,;]+/).map(x=>x.trim()).filter(Boolean);if(!cells.length)continue;
     const vs=cells.filter(vinish),os=cells.filter(c=>!vinish(c));if(vs.length===1&&os.length)out.push({raw:vs[0],rd:normDest(os[0])});else (vs.length?vs:cells).forEach(c=>out.push({raw:c,rd:''}))}return out}
-function mSearch(){const lines=mParse($('#mTxt').value);mRes=[];const seen=new Set();let n=0;
+function mSearch(){try{mKeep()}catch(e){}const lines=mParse($('#mTxt').value);mRes=[];const seen=new Set();let n=0;
   for(const {raw,rd} of lines){const q=normV(raw);if(!q)continue;const r={raw,rd,q,n:++n,dupIn:seen.has(q)};seen.add(q);const ms=find(q,4);
     if(!ms)r.k='bad';else if(!ms.length)r.k='none';else if(ms.length>1){r.k='multi';r.alts=ms}else{r.v=ms[0];r.k=st(r.v)}mRes.push(r)}
   if(mRes.some(r=>r.rd))mRes.sort((a,b)=>(!a.rd-!b.rd)||a.rd.localeCompare(b.rd,'ar')||a.n-b.n);
   mF='';mD=null;mRender()}
 const mKinds=[['in','In yard','k-in'],['out','Exited','k-out'],['pend','Awaiting entry',''],['port','Port inventory',''],['multi','Multiple matches',''],['none','Not found',''],['','Total','k-yard']];
 function mView(){const hasRD=mRes.some(r=>r.rd);const L=mRes.filter(r=>(!mF||r.k===mF||(mF==='none'&&r.k==='bad'))&&(mD==null||r.rd===mD));return{L,hasRD}}
-function mRender(){const C={'':mRes.length,in:0,out:0,pend:0,port:0,multi:0,none:0,bad:0};mRes.forEach(r=>C[r.k]++);
+function mRender(){if(!mRes.length&&!mAuto&&typeof V!=='undefined'&&V.length&&$('#mTxt').value.trim()){mAuto=true;mSearch();return}const C={'':mRes.length,in:0,out:0,pend:0,port:0,multi:0,none:0,bad:0};mRes.forEach(r=>C[r.k]++);
   const K=mKinds;
   $('#mK').innerHTML=K.map(([k,n,c])=>`<div class="kpi ${c} click" data-k="${k}"><span>${n}</span><b class="num">${fmtN(C[k]+(k==='none'?C.bad:0))}</b></div>`).join('');
   $$('#mK .kpi').forEach(e=>e.onclick=()=>{mF=e.dataset.k;mRender()});
