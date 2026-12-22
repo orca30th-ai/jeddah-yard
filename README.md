@@ -79,3 +79,7 @@
 4. على كل جوال: افتح النظام ← **Add to Home screen** (ضروري في iPhone، iOS 16.4 أو أحدث) ← سجّل الدخول ← اضغط أي مكان ← **سماح** للإشعارات.
 لا توجد مفاتيح تنسخها: مفاتيح الإشعارات تُنشأ تلقائياً في قاعدة البيانات أول مرة.
 عند نشر نسخة جديدة يرسل GitHub تلقائياً إشعار "تحديث جديد" لكل المستخدمين (ملف `.github/workflows/notify-update.yml`).
+
+## صور الخلفية
+`bg-warehouse.webp` و`bg-car.webp` مشهدان ثلاثيا الأبعاد مصنوعان خصيصاً لنظام Azone، بلا أسماء ولا شعارات ولا كتابة.
+Car model based on "Car Concept" (Khronos glTF Sample Assets, © Darmstadt Graphics Group / Eric Chadwick, original by Unity Fan, CC0), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); logos and licence plate removed, materials changed.
