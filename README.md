@@ -36,6 +36,7 @@
    on conflict (id) do update set role = 'admin';
    ```
 4. ثم شغّل بنفس الطريقة ملف `supabase/signup-otp.sql`، وبعده `supabase/owner.sql` (يجعل أول مدير هو **المالك**، ولا يستطيع أي مدير آخر حذفه أو تغييره).
+5. ثم `supabase/subscription.sql` (الاشتراك: بدون تاريخ نهاية يبقى النظام مفتوحاً دائماً).
 
 ## الخطوة 4 — ربط الصفحة بقاعدة البيانات
 1. **Project Settings** ← **API** (أو زر **Connect** أعلى الصفحة): انسخ **Project URL** و **anon public key**.
