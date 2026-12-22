@@ -1,5 +1,6 @@
 -- Jeddah Yard — database setup for Supabase (run once: SQL Editor → New query → paste → Run)
 -- Safe to run again: it only creates what is missing and never deletes data.
+-- New project: run this file, add the first admin (part 5), then supabase/signup-otp.sql, then supabase/owner.sql.
 
 -- 1) Tables -------------------------------------------------------------
 create table if not exists public.docs (
@@ -14,15 +15,20 @@ create table if not exists public.profiles (
   role        text not null default 'full' check (role in ('admin','full','entry','exit')),
   created_at  timestamptz not null default now()
 );
+alter table public.profiles add column if not exists display_name text;
+alter table public.profiles add column if not exists disabled boolean not null default false;
+alter table public.profiles add column if not exists pending  boolean not null default false;
+alter table public.profiles add column if not exists owner    boolean not null default false;
+alter table public.profiles add column if not exists must_pw  boolean not null default false;
 
 -- 2) Helper checks (run with owner rights so they can read profiles) -------
 create or replace function public.has_access() returns boolean
 language sql stable security definer set search_path = public as
-$$ select exists (select 1 from public.profiles where id = auth.uid()) $$;
+$$ select exists (select 1 from public.profiles where id = auth.uid() and not coalesce(disabled, false)) $$;
 
 create or replace function public.is_admin() returns boolean
 language sql stable security definer set search_path = public as
-$$ select exists (select 1 from public.profiles where id = auth.uid() and role = 'admin') $$;
+$$ select exists (select 1 from public.profiles where id = auth.uid() and role = 'admin' and not coalesce(disabled, false)) $$;
 
 -- 3) Row level security: nobody gets in without a profile (a role) ---------
 alter table public.docs     enable row level security;
@@ -49,7 +55,7 @@ drop policy if exists prof_read   on public.profiles;
 drop policy if exists prof_insert on public.profiles;
 drop policy if exists prof_update on public.profiles;
 drop policy if exists prof_delete on public.profiles;
-create policy prof_read   on public.profiles for select to authenticated using (true);
+create policy prof_read   on public.profiles for select to authenticated using (id = auth.uid() or public.has_access());
 create policy prof_insert on public.profiles for insert to authenticated with check (public.is_admin());
 create policy prof_update on public.profiles for update to authenticated using (public.is_admin()) with check (public.is_admin());
 create policy prof_delete on public.profiles for delete to authenticated using (public.is_admin() and id <> auth.uid());
@@ -79,11 +85,13 @@ create or replace function public.admin_set_password(uid uuid, pw text) returns 
 language plpgsql security definer set search_path = public, extensions, auth as $$
 begin
   if not public.is_admin() then raise exception 'admin only'; end if;
+  if uid <> auth.uid() and exists (select 1 from public.profiles where id = uid and owner) then raise exception 'owner_protected'; end if;
   if length(coalesce(pw, '')) < 6 then raise exception 'Use at least 6 characters for the password.'; end if;
   update auth.users
      set encrypted_password = extensions.crypt(pw, extensions.gen_salt('bf')), updated_at = now()
    where id = uid;
   if not found then raise exception 'user not found'; end if;
+  if uid <> auth.uid() then update public.profiles set must_pw = true where id = uid; end if;
 end $$;
 
 create or replace function public.admin_rename_user(uid uuid, new_name text, new_email text) returns void
@@ -91,6 +99,7 @@ language plpgsql security definer set search_path = public, auth as $$
 declare n text := trim(coalesce(new_name, '')); e text := lower(trim(coalesce(new_email, '')));
 begin
   if not public.is_admin() then raise exception 'admin only'; end if;
+  if uid <> auth.uid() and exists (select 1 from public.profiles where id = uid and owner) then raise exception 'owner_protected'; end if;
   if n = '' or e = '' or position('@' in e) = 0 then raise exception 'Type a username.'; end if;
   if exists (select 1 from public.profiles where lower(username) = lower(n) and id <> uid) then raise exception 'That username already exists.'; end if;
   if exists (select 1 from auth.users where lower(email) = e and id <> uid) then raise exception 'That username already exists.'; end if;
@@ -120,7 +129,8 @@ create table if not exists public.pw_requests (
 );
 alter table public.pw_requests enable row level security;
 drop policy if exists pwreq_read on public.pw_requests;
-create policy pwreq_read on public.pw_requests for select to authenticated using (public.is_admin());
+create policy pwreq_read on public.pw_requests for select to authenticated
+  using (public.is_admin() and not exists (select 1 from public.profiles p where p.id = pw_requests.user_id and p.owner and p.id <> auth.uid()));
 revoke all on public.pw_requests from anon, authenticated;
 grant select (id, username, status, created_at, decided_at) on public.pw_requests to authenticated;
 
@@ -143,6 +153,7 @@ begin
   if not public.is_admin() then raise exception 'admin only'; end if;
   select * into r from public.pw_requests where id = req and status = 'pending' for update;
   if not found then raise exception 'This request was already handled.'; end if;
+  if r.user_id <> auth.uid() and exists (select 1 from public.profiles where id = r.user_id and owner) then raise exception 'owner_protected'; end if;
   if ok then update auth.users set encrypted_password = r.pw_hash, updated_at = now() where id = r.user_id; end if;
   update public.pw_requests set status = case when ok then 'approved' else 'rejected' end, pw_hash = '', decided_by = auth.uid(), decided_at = now() where id = req;
 end $$;
@@ -151,26 +162,7 @@ revoke all on function public.request_password(text, text), public.admin_decide_
 grant execute on function public.request_password(text, text) to anon, authenticated;
 grant execute on function public.admin_decide_password(bigint, boolean) to authenticated;
 
--- 8) PASSWORDS VISIBLE TO THE ADMIN (Azone v146)
---    Every user can change their own password; the admin can read and change anyone's.
---    A copy is kept here when a user signs in or changes it. Only admins can read this table.
-create table if not exists public.pw_vault (
-  id          uuid primary key references auth.users(id) on delete cascade,
-  username    text,
-  pw          text,
-  updated_at  timestamptz not null default now(),
-  updated_by  text
-);
-alter table public.pw_vault enable row level security;
-drop policy if exists pwv_read on public.pw_vault;
-drop policy if exists pwv_insert on public.pw_vault;
-drop policy if exists pwv_update on public.pw_vault;
-drop policy if exists pwv_delete on public.pw_vault;
-create policy pwv_read   on public.pw_vault for select to authenticated using (public.is_admin() or id = auth.uid());
-create policy pwv_insert on public.pw_vault for insert to authenticated with check (public.is_admin() or id = auth.uid());
-create policy pwv_update on public.pw_vault for update to authenticated using (public.is_admin() or id = auth.uid()) with check (public.is_admin() or id = auth.uid());
-create policy pwv_delete on public.pw_vault for delete to authenticated using (public.is_admin());
-grant select, insert, update, delete on public.pw_vault to authenticated;
+-- 8) (removed in v208) Passwords are never kept in a readable form. See supabase/owner.sql.
 
 -- 9) EXIT REQUESTS SENT TO THE APPS (Azone v149): only the admin can send, undo or delete them
 --    Run once (SQL Editor → New query → paste this part → Run). Safe to run again.
