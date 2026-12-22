@@ -85,3 +85,8 @@
 ## صور الخلفية
 `bg-warehouse.webp` و`bg-car.webp` مشهدان ثلاثيا الأبعاد مصنوعان خصيصاً لنظام Azones، بلا أسماء ولا شعارات ولا كتابة.
 Car model based on "Car Concept" (Khronos glTF Sample Assets, © Darmstadt Graphics Group / Eric Chadwick, original by Unity Fan, CC0), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); logos and licence plate removed, materials changed.
+
+## نسخة جديدة لشركة مستأجرة
+1. مشروع Supabase جديد، ثم **Authentication ← Users ← Add user** (حساب المالك، مع Auto Confirm)، وإيقاف **Confirm email**.
+2. `python3 tools/make_sql.py > file.sql` (أو مع `demo` لبيانات وهمية) وتشغيل الملف في SQL Editor.
+3. `python3 tools/make_copy.py اسم-النسخة رابط-المشروع المفتاح-العام "العنوان"` ثم النشر. بعد كل تحديث: `python3 tools/make_copy.py اسم-النسخة`.
