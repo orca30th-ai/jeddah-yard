@@ -12,7 +12,7 @@ self.addEventListener('fetch', e => {
 self.addEventListener('notificationclick', e => {
   e.notification.close();
   if (e.action === 'ok') return; // v182: «Done» only closes the notice
-  const go = (e.notification.data && e.notification.data.go) || ((e.notification.tag || '') === 'azone-req' ? 'req' : '');
+  const go = (e.notification.data && e.notification.data.go) || ((e.notification.tag || '').startsWith('azone-req') ? 'req' : '');
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(L => {
     const w = L.find(c => c.url.startsWith(self.registration.scope));
     if (w) { if (go) w.postMessage({ go }); return w.focus(); }
