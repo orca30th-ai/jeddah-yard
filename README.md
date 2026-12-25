@@ -90,3 +90,5 @@ Car model based on "Car Concept" (Khronos glTF Sample Assets, © Darmstadt Graph
 1. مشروع Supabase جديد، ثم **Authentication ← Users ← Add user** (حساب المالك، مع Auto Confirm)، وإيقاف **Confirm email**.
 2. `python3 tools/make_sql.py > file.sql` (أو مع `demo` لبيانات وهمية) وتشغيل الملف في SQL Editor.
 3. `python3 tools/make_copy.py اسم-النسخة رابط-المشروع المفتاح-العام "العنوان"` ثم النشر. بعد كل تحديث: `python3 tools/make_copy.py اسم-النسخة`.
+
+Pictures and sign-in film (`bg-p-*.webp`, `login.mp4`, `login.jpg`): made from Pexels photos 41651571, 1606957, 34539243, 5360013, 11053643 and videos 41650544, 4293960, 4296840, 4292579 (Pexels licence); company marks and plates removed.
